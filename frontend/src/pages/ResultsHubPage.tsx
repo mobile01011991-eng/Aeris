@@ -8,6 +8,7 @@ import type { AMRResultPayload } from "../api/types";
 import { AgreementPanel } from "../components/AgreementPanel";
 import { PipelineProgress } from "../components/PipelineProgress";
 import { SampleContextPanel } from "../components/SampleContextPanel";
+import { SessionRating } from "../components/SessionRating";
 import { ToolReportCard } from "../components/ToolReportCard";
 
 function downloadJson(payload: AMRResultPayload) {
@@ -36,6 +37,8 @@ export function ResultsHubPage() {
   const covMin = payload?.filter_thresholds?.coverage_percentage_min ?? 80;
 
   const running = job != null && !isTerminalJob(job);
+  const finished =
+    job?.status === "completed" || (job == null && payload != null);
   const isDemo =
     job?.mode === "demo" ||
     views.some((v) => v.report?.extras?.demo === true);
@@ -145,6 +148,8 @@ export function ResultsHubPage() {
       </div>
 
       <p className="hint-row">{t("hub.disclaimer")}</p>
+
+      {finished && <SessionRating sampleId={sampleId} jobId={jobId} />}
     </section>
   );
 }

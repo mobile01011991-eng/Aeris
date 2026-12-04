@@ -30,8 +30,11 @@ from backend.api.jobs import (
 from backend.db.models import (
     AMRSampleResult,
     fetch_latest_payload,
+    fetch_usage_rating,
     get_session_factory,
     persist_amr_result,
+    upsert_usage_rating,
+    usage_rating_to_dict,
 )
 from backend.pipeline.amr_runner import TOOL_KEYS, safe_file_name, safe_path_name
 from backend.pipeline.organism import get_default_catalog
@@ -70,6 +73,15 @@ class ConfirmBody(BaseModel):
     decision: str = Field(
         description="accept_system | keep_user | cancel",
     )
+
+
+class RatingBody(BaseModel):
+    sample_id: str = Field(min_length=1, max_length=255)
+    job_id: Optional[str] = Field(default=None, max_length=64)
+    ease: int = Field(ge=1, le=5)
+    clarity: int = Field(ge=1, le=5)
+    overall: int = Field(ge=1, le=5)
+    comment: Optional[str] = Field(default=None, max_length=1000)
 
 
 def _load_fixture_reports() -> dict[str, list[dict[str, Any]]]:
@@ -807,6 +819,46 @@ def run_demo(sample_id: str = Query("sampleA")) -> dict:
     with SessionLocal() as session:
         persist_amr_result(session, payload, work_dir="fixtures-demo")
     return payload.to_api_dict()
+
+
+def _clean_rating_text(value: Optional[str], limit: int) -> Optional[str]:
+    if value is None:
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    return text[:limit]
+
+
+@app.get("/api/v1/amr/ratings")
+def get_usage_rating(
+    sample_id: str = Query(min_length=1, max_length=255),
+    job_id: Optional[str] = Query(None, max_length=64),
+) -> dict:
+    sample_id = sample_id.strip()
+    if not sample_id:
+        raise HTTPException(status_code=400, detail="sample_id is required")
+    with SessionLocal() as session:
+        row = fetch_usage_rating(session, sample_id, job_id)
+    return {"rating": usage_rating_to_dict(row) if row else None}
+
+
+@app.post("/api/v1/amr/ratings")
+def save_usage_rating(body: RatingBody) -> dict:
+    sample_id = body.sample_id.strip()
+    if not sample_id:
+        raise HTTPException(status_code=400, detail="sample_id is required")
+    with SessionLocal() as session:
+        row = upsert_usage_rating(
+            session,
+            sample_id=sample_id,
+            job_id=_clean_rating_text(body.job_id, 64),
+            ease=body.ease,
+            clarity=body.clarity,
+            overall=body.overall,
+            comment=_clean_rating_text(body.comment, 1000),
+        )
+    return usage_rating_to_dict(row)
 
 
 @app.get("/api/v1/amr/results")

@@ -195,6 +195,54 @@ export async function listResults() {
   return res.json();
 }
 
+export interface UsageRating {
+  id: number;
+  sample_id: string;
+  job_id: string | null;
+  ease: number;
+  clarity: number;
+  overall: number;
+  comment: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export async function fetchUsageRating(
+  sampleId: string,
+  jobId?: string | null,
+): Promise<UsageRating | null> {
+  const params = new URLSearchParams({ sample_id: sampleId });
+  if (jobId) params.set("job_id", jobId);
+  const res = await fetch(`${BASE}/api/v1/amr/ratings?${params}`);
+  if (!res.ok) await parseError(res);
+  const body = (await res.json()) as { rating: UsageRating | null };
+  return body.rating;
+}
+
+export async function submitUsageRating(body: {
+  sampleId: string;
+  jobId?: string | null;
+  ease: number;
+  clarity: number;
+  overall: number;
+  comment?: string;
+}): Promise<UsageRating> {
+  const res = await fetch(`${BASE}/api/v1/amr/ratings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sample_id: body.sampleId,
+      job_id: body.jobId || null,
+      ease: body.ease,
+      clarity: body.clarity,
+      overall: body.overall,
+      comment: body.comment ?? null,
+    }),
+  });
+  if (!res.ok) await parseError(res);
+  return res.json();
+}
+
 export async function healthCheck(): Promise<boolean> {
   try {
     const res = await fetch(`${BASE}/health`);
