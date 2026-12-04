@@ -291,6 +291,23 @@ const en = {
   "samples.recent": "Recent samples",
   "samples.empty": "No stored results yet.",
   "samples.open": "Open reports →",
+
+  "rating.loading": "Loading saved scores…",
+  "rating.eyebrow": "After the run",
+  "rating.title": "Rate this website",
+  "rating.lead":
+    "This analysis is finished. Score how AERIS felt to use. The scores are about the website, not the laboratory result.",
+  "rating.ease": "How easy was it to use",
+  "rating.clarity": "How clear were the reports",
+  "rating.overall": "Overall satisfaction",
+  "rating.scale": "1 is lowest · 5 is highest",
+  "rating.comment": "Comment (optional)",
+  "rating.commentPlaceholder": "What would make this easier to use",
+  "rating.submit": "Submit scores",
+  "rating.submitting": "Submitting…",
+  "rating.thanks": "Scores saved. Thank you for helping improve AERIS.",
+  "rating.edit": "Edit scores",
+  "rating.outOf": "{n} / 5",
 };
 
 export type TranslationKey = keyof typeof en;
@@ -571,6 +588,23 @@ const th: Record<TranslationKey, string> = {
   "samples.recent": "ตัวอย่างล่าสุด",
   "samples.empty": "ยังไม่มีผลที่บันทึกไว้",
   "samples.open": "เปิดรายงาน →",
+
+  "rating.loading": "กำลังโหลดคะแนนที่บันทึกไว้…",
+  "rating.eyebrow": "หลังใช้งานเสร็จ",
+  "rating.title": "ให้คะแนนการใช้งานเว็บ",
+  "rating.lead":
+    "การวิเคราะห์ครั้งนี้เสร็จแล้ว ช่วยให้คะแนนประสบการณ์การใช้ AERIS คะแนนนี้เป็นความเห็นต่อเว็บ ไม่เกี่ยวกับผลตรวจ",
+  "rating.ease": "ใช้งานง่ายแค่ไหน",
+  "rating.clarity": "รายงานอ่านเข้าใจง่ายแค่ไหน",
+  "rating.overall": "ความพึงพอใจโดยรวม",
+  "rating.scale": "1 น้อยที่สุด · 5 มากที่สุด",
+  "rating.comment": "ข้อเสนอแนะ (ไม่บังคับ)",
+  "rating.commentPlaceholder": "อะไรที่ช่วยให้ใช้งานง่ายขึ้น",
+  "rating.submit": "ส่งคะแนน",
+  "rating.submitting": "กำลังส่ง…",
+  "rating.thanks": "บันทึกคะแนนแล้ว ขอบคุณที่ช่วยให้ AERIS ดีขึ้น",
+  "rating.edit": "แก้ไขคะแนน",
+  "rating.outOf": "{n} / 5",
 };
 
 export const TRANSLATIONS: Record<Lang, Record<TranslationKey, string>> = {
